@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/joho/godotenv"
 	"github.com/korotovsky/slack-mcp-server/pkg/provider"
 	"github.com/korotovsky/slack-mcp-server/pkg/server"
 	"github.com/mattn/go-isatty"
@@ -21,6 +22,13 @@ var defaultSseHost = "127.0.0.1"
 var defaultSsePort = 13080
 
 func main() {
+	// Fallback: current working directory (e.g. when run from project root)
+	_ = godotenv.Load()
+	// Primary: ~/.slack-mcp-server/.env (overrides cwd so Cursor/other hosts find tokens regardless of cwd)
+	if dir, err := os.UserHomeDir(); err == nil {
+		_ = godotenv.Load(dir + "/.slack-mcp-server/.env")
+	}
+
 	var transport string
 	var enabledToolsFlag string
 	flag.StringVar(&transport, "t", "stdio", "Transport type (stdio, sse or http)")
